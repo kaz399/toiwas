@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "YABE.Kazuhiro", email = "Kazuhiro.Yabe@gmail.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
     "toio-py-fork>=1.1.0.post2.dev3",
     "wasmtime>=51.0.0",

@@ -20,7 +20,7 @@
 | 対象 | 採用方針 |
 | --- | --- |
 | パッケージ・リポジトリ名 | `toiwas` |
-| ホスト言語 | Python（初期候補: 3.14） |
+| ホスト言語 | Python 3.10 以上（開発環境は 3.14） |
 | Wasm ランタイム | Wasmtime / wasmtime-py |
 | toio 制御 | toio.py-fork（ToioCoreCube を初期候補とする） |
 | 非同期処理 | asyncio |
@@ -190,6 +190,8 @@ toiwas/
 
 mise をリポジトリ全体のツールバージョン管理、環境変数、タスク実行に使用する。uv は Python の依存解決、仮想環境、ロックファイルに使用する。Python 本体の管理は mise に統一し、uv による自動ダウンロードを無効化する。
 
+パッケージは Python 3.10 以上を対象とする。このリポジトリでの開発には Python 3.14 を使用し、`mise.toml` と `.python-version` で mise と uv の既定を揃える。
+
 | 管理対象 | ツール |
 | --- | --- |
 | Python、uv、各言語のコンパイラ | mise |
@@ -205,7 +207,7 @@ BLE への直接アクセスを優先し、初期の開発・実機実行はホ�
 
 ```toml
 [tools]
-python = "3.12"
+python = "3.14"
 uv = "latest"
 
 [env]
@@ -229,7 +231,7 @@ run = "uv run --locked ruff check ."
 run = "uv run --locked ruff format ."
 ```
 
-`latest` および Python のマイナーバージョン指定は初期例のための仮設定である。実際のコミット時には動作確認済みのバージョンに固定し、必要に応じて mise.lock を管理する。WASI SDK、Rust、TinyGo、Zig、Node.js、Binaryen、wasm-tools は対応言語の追加時に導入する。mise のバックエンド、ツール名、OS ごとの利用可否はその時点で確認する。
+Python は 3.14 系を使用する。uv の `latest` は仮設定で、必要に応じて動作確認済みのバージョンに固定し、mise.lock を管理する。WASI SDK、Rust、TinyGo、Zig、Node.js、Binaryen、wasm-tools は対応言語の追加時に導入する。mise のバックエンド、ツール名、OS ごとの利用可否はその時点で確認する。
 
 ### 6.3 初回セットアップ
 
@@ -335,7 +337,7 @@ world controller {
 
 ## 12. 未決事項・検証事項
 
-- 対応 OS、Python および各ツールの正確なバージョン。
+- 対応 OS、各ツールの正確なバージョン。
 - toio.py-fork の API と実機の速度・時間制約、エラー・通知の仕様。
 - ABI のバージョニング、エラーコード、無効値、複数キューブの識別方法。
 - 各ゲスト言語のビルドコマンド、WASI 対応、エントリポイントの互換性。
