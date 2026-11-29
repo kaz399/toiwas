@@ -1,0 +1,27 @@
+[project]
+name = "toiwas"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "YABE.Kazuhiro", email = "Kazuhiro.Yabe@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "toio-py-fork>=1.1.0.post2.dev3",
+    "wasmtime>=51.0.0",
+]
+
+[project.scripts]
+toiwas = "toiwas:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
