@@ -346,6 +346,7 @@ world controller {
 
 ## 13. 参考資料
 
+- [toio.py](https://github.com/toio/toio.py)
 - [toio.py-fork](https://github.com/kaz399/toio.py-fork)
 - [toio コア キューブ 技術仕様](https://toio.github.io/toio-spec/)
 - [Wasmtime](https://docs.wasmtime.dev/)
