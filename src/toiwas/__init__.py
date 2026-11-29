@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from toiwas!")
+"""Control a toio Core Cube from WebAssembly."""
