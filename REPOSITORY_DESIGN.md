@@ -60,6 +60,7 @@ flowchart TD
 ```python
 # Illustrative example with exception handling and shutdown logic omitted.
 
+
 def host_move(left, right, duration_ms):
     future = asyncio.run_coroutine_threadsafe(
         cube.api.motor.motor_control(left, right, duration_ms),
@@ -164,14 +165,6 @@ toiwas/
 ├── uv.lock
 ├── src/
 │   └── toiwas/
-│       ├── __init__.py
-│       ├── __main__.py
-│       ├── cli.py
-│       ├── runtime.py
-│       ├── host_functions.py
-│       ├── cube_manager.py
-│       ├── sensor_cache.py
-│       └── simulator.py
 ├── abi/
 │   ├── specification.md
 │   └── toio.h
