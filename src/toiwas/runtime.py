@@ -22,7 +22,6 @@ class WasmRuntime:
         self._module = wasmtime.Module.from_file(self._engine, wasm_file)
         self._store = wasmtime.Store(self._engine)
         self._linker = wasmtime.Linker(self._engine)
-        self._instance = self._linker.instantiate(self._store, self._module)
         self.wasi = wasi
         if self.wasi:
             self.setup_wasi()
@@ -36,6 +35,7 @@ class WasmRuntime:
         self._store.set_wasi(wasi)
 
     def run(self) -> int:
+        self._instance = self._linker.instantiate(self._store, self._module)
         entry = self._instance.exports(self._store)[self.entry_point]
         if not isinstance(entry, wasmtime.Func):
             raise TypeError(f"{self.entry_point} is not a function")
