@@ -57,6 +57,25 @@ class TestWasmRuntime:
         assert runtime.entry_point == "_start"
         assert runtime.run() == 0
 
+    @pytest.mark.parametrize("status", [0, 7])
+    def test_wasi_proc_exit_returns_guest_status(self, tmp_path: Path, status: int):
+        wasm_file = tmp_path / "exit.wat"
+        wasm_file.write_text(
+            f"""
+(module
+  (import "wasi_snapshot_preview1" "proc_exit" (func $exit (param i32)))
+  (memory (export "memory") 1)
+  (func (export "_start")
+    i32.const {status}
+    call $exit
+    unreachable
+  )
+)""",
+            encoding="utf-8",
+        )
+
+        assert WasmRuntime(wasm_file, wasi=True).run() == status
+
     def test_default_entry_point_for_standalone(self, tmp_path: Path):
         # wasi=False の既定エントリポイントが run となり実行できることを確認する
         wasm_file = tmp_path / "run.wat"

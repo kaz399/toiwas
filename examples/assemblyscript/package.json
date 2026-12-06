@@ -1,0 +1,10 @@
+{
+  "name": "toiwas-assemblyscript-example",
+  "private": true,
+  "scripts": {
+    "build": "asc main.ts --runtime stub --optimize --outFile ../../build/assemblyscript/main.wasm"
+  },
+  "devDependencies": {
+    "assemblyscript": "0.28.20"
+  }
+}

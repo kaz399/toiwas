@@ -52,5 +52,7 @@ class WasmRuntime:
 
         if not isinstance(entry, wasmtime.Func):
             raise TypeError(f"{self.entry_point} is not a function")
-        result: int = cast(int, entry(store))
-        return result
+        try:
+            return cast(int, entry(store))
+        except wasmtime.ExitTrap as exc:
+            return exc.code
