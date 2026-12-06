@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections.abc import Coroutine
 from enum import IntEnum
 from typing import Any
@@ -6,6 +7,8 @@ from typing import Any
 import wasmtime
 
 from .backends import CubeBackend, CubeIOError, CubeNotConnectedError
+
+logger = logging.getLogger(__name__)
 
 
 class AbiResult(IntEnum):
@@ -46,6 +49,9 @@ class ToioHostFunctions:
         i32 = wasmtime.ValType.i32
 
         def move(left, right, duration_ms) -> int:
+            logger.debug(
+                "[move] left:%d, right:%d, duration_ms:%d", left, right, duration_ms
+            )
             if not (-115 <= left <= 115):
                 return AbiResult.INVALID_ARGUMENT
             if not (-115 <= right <= 115):
@@ -59,11 +65,13 @@ class ToioHostFunctions:
         )
 
         def stop() -> int:
+            logger.debug("[stop]")
             return self._submit(self._backend.stop())
 
         linker.define_func("toio", "stop", wasmtime.FuncType([], [i32()]), stop)
 
         def sleep_ms(ms) -> None:
+            logger.debug("[sleep_ms] ms:%d", ms)
             ms = max(ms, 0)
             future = asyncio.run_coroutine_threadsafe(
                 asyncio.sleep(ms / 1000), self._loop
@@ -81,6 +89,9 @@ class ToioHostFunctions:
         )
 
         def set_light(r: int, g: int, b: int, duration_ms: int) -> int:
+            logger.debug(
+                "[set_light] duration_ms:%d, r:%d, g:%d, b:%d", duration_ms, r, g, b
+            )
             if not (0 <= r <= 255):
                 return AbiResult.INVALID_ARGUMENT
             if not (0 <= g <= 255):
@@ -99,6 +110,7 @@ class ToioHostFunctions:
         )
 
         def play_sound(sound_id: int) -> int:
+            logger.debug("[play_sound] sound_id:%d", sound_id)
             if not (0 <= sound_id <= 255):
                 return AbiResult.INVALID_ARGUMENT
             return self._submit(self._backend.play_sound(sound_id))

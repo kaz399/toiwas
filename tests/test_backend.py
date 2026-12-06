@@ -1,9 +1,10 @@
+import logging
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from toio import IndicatorParam, SoundId
 
-from toiwas.backends import BleCubeBackend, CubeNotConnectedError
+from toiwas.backends import BleCubeBackend, CubeNotConnectedError, SimulatorCubeBackend
 
 
 def _make_mock_cube() -> MagicMock:
@@ -129,3 +130,21 @@ class TestBleCubeBackend:
                 await backend.play_sound(0)
 
         cube.api.sound.play_sound_effect.assert_awaited_once_with(SoundId(0), 255)
+
+
+class TestSimulatorCubeBackend:
+    @pytest.mark.asyncio
+    async def test_move_logs_command(self, caplog: pytest.LogCaptureFixture):
+        caplog.set_level(logging.INFO, logger="toiwas.backends.simulator")
+        async with SimulatorCubeBackend() as backend:
+            await backend.move(50, -50, 100)
+
+        assert "[move] left:50, right:-50, duration_ms:100" in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_stop_logs_command(self, caplog: pytest.LogCaptureFixture):
+        caplog.set_level(logging.INFO, logger="toiwas.backends.simulator")
+        async with SimulatorCubeBackend() as backend:
+            await backend.stop()
+
+        assert "[stop]" in caplog.text

@@ -1,5 +1,8 @@
+import logging
 from types import TracebackType
 from typing import Self
+
+logger = logging.getLogger(__name__)
 
 
 class SimulatorCubeBackend:
@@ -18,13 +21,17 @@ class SimulatorCubeBackend:
         pass
 
     async def move(self, left: int, right: int, duration_ms: int) -> None:
-        print(f"[move] left:{left}, right:{right}, duration_ms:{duration_ms}")
+        logger.info(
+            "[move] left:%d, right:%d, duration_ms:%d", left, right, duration_ms
+        )
 
     async def stop(self) -> None:
-        print("[stop]")
+        logger.info("[stop]")
 
     async def set_light(self, r: int, g: int, b: int, duration_ms: int) -> None:
-        print(f"[set_light] duration_ms:{duration_ms}, r:{r}, g:{g}, b:{b}")
+        logger.info(
+            "[set_light] duration_ms:%d, r:%d, g:%d, b:%d", duration_ms, r, g, b
+        )
 
     async def play_sound(self, sound_id: int) -> None:
-        print(f"[play_sound] sound_id:{sound_id}")
+        logger.info("[play_sound] sound_id:%d", sound_id)

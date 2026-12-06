@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
+    "rich>=15.0.0",
     "toio-py-fork>=1.1.0.post2.dev3",
     "wasmtime>=51.0.0",
 ]
