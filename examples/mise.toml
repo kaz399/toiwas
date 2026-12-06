@@ -4,6 +4,7 @@ node = "26.14.0"
 rust = { version = "1.100.0", profile = "minimal", targets = ["wasm32-unknown-unknown"] }
 zig = "0.17.1"
 "github:webassembly/wabt" = "1.0.42"
+"github:webassembly/wasi-sdk" = { version = "34", version_prefix = "wasi-sdk-" }
 
 [tools."http:rontolisp"]
 version = "0.1.0-SNAPSHOT"
@@ -20,10 +21,16 @@ _.path = ["{{config_root}}/../build/toolchains/moonbit/bin"]
 
 [tasks."setup:moonbit"]
 description = "Install the MoonBit compiler and build its Wasm standard library"
+usage = '''
+flag "-f --force" help="Remove the existing MoonBit toolchain and install it again"
+'''
 run = '''
 #!/bin/bash
 set -euo pipefail
 
+if [[ "${usage_force:-false}" == "true" ]]; then
+  rm -rf "${MOON_HOME}"
+fi
 if [[ -f "${MOON_HOME}/.wasm-ready" ]]; then
   exit 0
 fi
@@ -54,4 +61,133 @@ tar -xf core.tar.gz -C "${MOON_HOME}/lib"
 chmod -R u+x "${MOON_HOME}/bin"
 "${MOON_HOME}/bin/moon" -C "${MOON_HOME}/lib/core" bundle --target wasm
 touch "${MOON_HOME}/.wasm-ready"
+'''
+
+[tasks."setup:assemblyscript"]
+description = "Install the AssemblyScript compiler"
+dir = "{{config_root}}/assemblyscript"
+# Skip `npm ci` while node_modules is newer than the lockfile.
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules/.package-lock.json"]
+run = "npm ci"
+
+# Build tasks run from the repository root so that every example writes to
+# build/<language>/ as documented in the README.
+[tasks."build:wat"]
+description = "Build the WAT example"
+dir = "{{config_root}}/.."
+run = [
+  "mkdir -p build/wat",
+  "wat2wasm examples/wat/green_led.wat -o build/wat/main.wasm",
+]
+
+[tasks."build:c"]
+description = "Build the C example with wasi-sdk"
+dir = "{{config_root}}/.."
+run = [
+  "mkdir -p build/c",
+  "make -C examples/c TARGET=../../build/c/main.wasm",
+]
+
+[tasks."build:rust"]
+description = "Build the Rust example"
+dir = "{{config_root}}/.."
+run = """
+cargo build --manifest-path examples/rust/Cargo.toml --release \
+  --target wasm32-unknown-unknown --target-dir build/rust
+"""
+
+[tasks."build:zig"]
+description = "Build the Zig example"
+dir = "{{config_root}}/.."
+run = """
+zig build --build-file examples/zig/build.zig --prefix build/zig \
+  --cache-dir build/zig/cache
+"""
+
+[tasks."build:assemblyscript"]
+description = "Build the AssemblyScript example"
+depends = ["setup:assemblyscript"]
+dir = "{{config_root}}/.."
+run = "npm --prefix examples/assemblyscript run build"
+
+[tasks."build:go"]
+description = "Build the Go example"
+dir = "{{config_root}}/.."
+env = { GOOS = "wasip1", GOARCH = "wasm" }
+run = [
+  "mkdir -p build/go",
+  "go build -o build/go/main.wasm examples/go/main.go",
+]
+
+[tasks."build:moonbit"]
+description = "Build the MoonBit example"
+depends = ["setup:moonbit"]
+dir = "{{config_root}}/.."
+run = "moon -C examples/moonbit build --target wasm --release --target-dir ../../build/moonbit"
+
+[tasks."build:lisp"]
+description = "Build the Lisp example"
+dir = "{{config_root}}/.."
+run = [
+  "mkdir -p build/lisp",
+  "rontolisp examples/lisp/main.lisp --no-gc --no-wasi -o build/lisp/main.wasm",
+]
+
+[tasks.build]
+description = "Build every example"
+depends = [
+  "build:wat",
+  "build:c",
+  "build:rust",
+  "build:zig",
+  "build:assemblyscript",
+  "build:go",
+  "build:moonbit",
+  "build:lisp",
+]
+
+[tasks.example]
+description = "Build an example and run it on a cube"
+dir = "{{config_root}}/.."
+usage = '''
+arg "<language>" help="Example to run" {
+  choices "wat" "c" "rust" "zig" "assemblyscript" "go" "moonbit" "lisp"
+}
+flag "-s --simulate" help="Use the cube simulator instead of a real cube"
+flag "-c --cube <name>" help="Select a cube by name"
+flag "-v --verbose" help="Enable verbose logging"
+'''
+run = '''
+#!/bin/bash
+set -euo pipefail
+
+language="${usage_language}"
+toiwas_args=()
+case "${language}" in
+  rust) wasm=build/rust/wasm32-unknown-unknown/release/main.wasm ;;
+  zig) wasm=build/zig/bin/main.wasm ;;
+  moonbit) wasm=build/moonbit/wasm/release/build/moonbit.wasm ;;
+  go)
+    wasm=build/go/main.wasm
+    toiwas_args+=(--wasi)
+    ;;
+  *) wasm="build/${language}/main.wasm" ;;
+esac
+
+if [[ "${usage_simulate:-false}" == "true" ]]; then
+  toiwas_args+=(--simulate)
+fi
+if [[ -n "${usage_cube:-}" ]]; then
+  toiwas_args+=(--cube "${usage_cube}")
+fi
+if [[ "${usage_verbose:-false}" == "true" ]]; then
+  toiwas_args+=(--verbose)
+fi
+
+# The task runs from the repository root, where examples/mise.toml is not
+# the active config.
+mise -C "{{config_root}}" run "build:${language}"
+# Bash 3.2 on macOS treats an empty array as unbound under `set -u`.
+uv run toiwas "${wasm}" ${toiwas_args[@]+"${toiwas_args[@]}"}
 '''

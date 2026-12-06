@@ -1,5 +1,7 @@
 # toiwas
 
+[日本語](README_ja.md)
+
 An experimental wasm interface for toio core cube using toio.py.
 
 ## Examples
@@ -11,20 +13,48 @@ seconds, and turns the LED off. Run the commands from the repository root.
 
 `examples/mise.toml` manages the example toolchains for Apple Silicon macOS
 and Linux on arm64 or x86-64. The root `mise.toml` manages Python and uv.
-The setup was verified with mise 2026.12.2. In Bash or Zsh, run the following
-from the repository root to use the toolchains in the current shell.
+The setup was verified with mise 2026.12.2.
 
 ```sh
 mise trust mise.toml
 mise trust examples/mise.toml
 mise -C examples install
+```
+
+The Rust setup includes the Wasm target, and wasi-sdk provides the Clang used
+by the C example. The rontolisp release uses a rolling `0.1.0-SNAPSHOT` tag.
+MoonBit and the AssemblyScript compiler are installed on the first build of
+their examples. MoonBit setup downloads the current official toolchain into
+`build/toolchains/moonbit`; run `mise -C examples run setup:moonbit --force` to
+install it again.
+
+### Running examples with mise tasks
+
+The `example` task builds an example and runs it on a real cube. Add
+`--simulate` to use the cube simulator instead.
+
+```sh
+mise -C examples run example rust                # real cube
+mise -C examples run example rust --simulate     # simulator
+mise -C examples run example rust --cube NAME    # select a cube by name
+```
+
+The language is one of `wat`, `c`, `rust`, `zig`, `assemblyscript`, `go`,
+`moonbit`, or `lisp`. To build without running, use `build:<language>`, or
+`build` for every example. Run `mise -C examples tasks` to list the tasks.
+
+```sh
+mise -C examples run build:rust
+mise -C examples run build
+```
+
+The sections below show the underlying commands. To run them directly, load
+the toolchains into the current Bash or Zsh shell first.
+
+```sh
 mise -C examples run setup:moonbit
 eval "$(mise -C examples env --shell bash)"
 ```
-
-The Rust setup includes the Wasm target. MoonBit setup downloads the current
-official toolchain into `build/toolchains/moonbit`. The rontolisp release uses
-a rolling `0.1.0-SNAPSHOT` tag.
 
 ### WAT
 
@@ -36,8 +66,10 @@ uv run toiwas build/wat/main.wasm --simulate
 
 ### C
 
-Put a WebAssembly-capable Clang and LLD's `wasm-ld` on `PATH`. The C guest
-uses the bare `wasm32` target and imports its host functions from `toio`.
+The mise setup provides [wasi-sdk](https://github.com/WebAssembly/wasi-sdk) 34.
+Without mise, put a WebAssembly-capable Clang and LLD's `wasm-ld` on `PATH`;
+Apple Clang cannot target Wasm. The C guest uses the bare `wasm32` target and
+imports its host functions from `toio`.
 
 ```sh
 mkdir -p build/c
