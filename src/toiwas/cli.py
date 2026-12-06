@@ -16,6 +16,7 @@ logger = logging.getLogger(__name__)
 
 async def run_guest(wasm_file: PathLike, backend: CubeBackend, wasi: bool) -> int:
     logger.info("CLI: start wasm runtime")
+    result: int | None = None
     async with backend:
         loop = asyncio.get_running_loop()
         runtime = WasmRuntime(wasm_file, wasi=wasi)
@@ -26,7 +27,11 @@ async def run_guest(wasm_file: PathLike, backend: CubeBackend, wasi: bool) -> in
         finally:
             logger.info("CLI: stop toio core cube")
             await backend.stop()
-    logger.info("CLI: end wasm runtime")
+            if result is None:
+                logger.info("CLI: end wasm runtime")
+                result = 0
+            else:
+                logger.info("CLI: end wasm runtime (result:%d)", result)
     return result
 
 
