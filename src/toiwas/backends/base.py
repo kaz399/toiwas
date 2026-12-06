@@ -26,5 +26,3 @@ class CubeNotConnectedError(CubeError):
 
 class CubeIOError(CubeError):
     """Raised when a backend write operation fails."""
-
-

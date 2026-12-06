@@ -5,7 +5,7 @@ from typing import Any
 
 import wasmtime
 
-from .backend import CubeBackend, CubeIOError, CubeNotConnectedError
+from .backends import CubeBackend, CubeIOError, CubeNotConnectedError
 
 
 class AbiResult(IntEnum):
