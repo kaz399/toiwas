@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from os import PathLike
 from pathlib import Path
 
-from .backend import BleCubeBackend, CubeBackend
+from .backends import BleCubeBackend, CubeBackend
 from .host_functions import ToioHostFunctions
 from .runtime import WasmRuntime
 

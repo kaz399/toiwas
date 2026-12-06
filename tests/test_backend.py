@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from toio import IndicatorParam, SoundId
 
-from toiwas.backend import BleCubeBackend, CubeNotConnectedError
+from toiwas.backends import BleCubeBackend, CubeNotConnectedError
 
 
 def _make_mock_cube() -> MagicMock:
@@ -38,7 +38,7 @@ class TestBleCubeBackend:
         cube = _make_mock_cube()
         mock_cube_cls = MagicMock(return_value=cube)
 
-        with patch("toiwas.backend.ToioCoreCube", mock_cube_cls):
+        with patch("toiwas.backends.ble.ToioCoreCube", mock_cube_cls):
             backend = BleCubeBackend(cube_name="toio-test")
             async with backend as entered:
                 assert entered is backend
@@ -57,7 +57,7 @@ class TestBleCubeBackend:
         cube.__aenter__ = AsyncMock(side_effect=RuntimeError("connection failed"))
         mock_cube_cls = MagicMock(return_value=cube)
 
-        with patch("toiwas.backend.ToioCoreCube", mock_cube_cls):
+        with patch("toiwas.backends.ble.ToioCoreCube", mock_cube_cls):
             backend = BleCubeBackend()
             with pytest.raises(RuntimeError, match="connection failed"):
                 await backend.__aenter__()
@@ -72,7 +72,7 @@ class TestBleCubeBackend:
         cube.__aexit__ = AsyncMock(side_effect=RuntimeError("disconnect failed"))
         mock_cube_cls = MagicMock(return_value=cube)
 
-        with patch("toiwas.backend.ToioCoreCube", mock_cube_cls):
+        with patch("toiwas.backends.ble.ToioCoreCube", mock_cube_cls):
             backend = BleCubeBackend()
             with pytest.raises(RuntimeError, match="disconnect failed"):
                 async with backend:
@@ -87,7 +87,7 @@ class TestBleCubeBackend:
         cube = _make_mock_cube()
         mock_cube_cls = MagicMock(return_value=cube)
 
-        with patch("toiwas.backend.ToioCoreCube", mock_cube_cls):
+        with patch("toiwas.backends.ble.ToioCoreCube", mock_cube_cls):
             async with BleCubeBackend() as backend:
                 await backend.move(50, -50, 100)
 
@@ -99,7 +99,7 @@ class TestBleCubeBackend:
         cube = _make_mock_cube()
         mock_cube_cls = MagicMock(return_value=cube)
 
-        with patch("toiwas.backend.ToioCoreCube", mock_cube_cls):
+        with patch("toiwas.backends.ble.ToioCoreCube", mock_cube_cls):
             async with BleCubeBackend() as backend:
                 await backend.stop()
 
@@ -112,7 +112,7 @@ class TestBleCubeBackend:
         mock_cube_cls = MagicMock(return_value=cube)
         expected_param = IndicatorParam.from_int(500, 255, 0, 128)
 
-        with patch("toiwas.backend.ToioCoreCube", mock_cube_cls):
+        with patch("toiwas.backends.ble.ToioCoreCube", mock_cube_cls):
             async with BleCubeBackend() as backend:
                 await backend.set_light(255, 0, 128, 500)
 
@@ -124,7 +124,7 @@ class TestBleCubeBackend:
         cube = _make_mock_cube()
         mock_cube_cls = MagicMock(return_value=cube)
 
-        with patch("toiwas.backend.ToioCoreCube", mock_cube_cls):
+        with patch("toiwas.backends.ble.ToioCoreCube", mock_cube_cls):
             async with BleCubeBackend() as backend:
                 await backend.play_sound(0)
 
